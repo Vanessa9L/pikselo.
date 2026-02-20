@@ -1,0 +1,1264 @@
+/* 主题变量 - 默认值（会被theme.json覆盖） */
+:root {
+    --color-primary: #6366f1;
+    --color-primaryHover: #4f46e5;
+    --color-primaryLight: rgba(99, 102, 241, 0.15);
+    --color-background: #0a0a0f;
+    --color-surface: #141420;
+    --color-surfaceHover: #1e1e2e;
+    --color-surfaceElevated: #1f1f2f;
+    --color-text: #f0f0f5;
+    --color-textSecondary: #a0a0b5;
+    --color-textTertiary: #707085;
+    --color-border: #252535;
+    --color-borderLight: #353545;
+    --color-accent: #8b5cf6;
+    --color-accentHover: #7c3aed;
+    
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.02);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.03);
+    --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.04);
+    --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.05);
+    --shadow-glow: 0 0 20px rgba(99, 102, 241, 0.3);
+    
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-md: 16px;
+    --spacing-lg: 24px;
+    --spacing-xl: 32px;
+    --spacing-2xl: 48px;
+    
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 18px;
+    --radius-full: 9999px;
+    
+    --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-normal: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-slow: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    margin: 0;
+    background: radial-gradient(ellipse at top, #1a1a2e 0%, var(--color-background) 100%);
+    color: var(--color-text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Inter', 'Helvetica Neue', Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+}
+
+/* 顶部栏 */
+.topbar {
+    height: 70px;
+    background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-background) 100%);
+    border-bottom: 1px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    z-index: 20;
+    box-shadow: var(--shadow-md);
+    position: relative;
+    backdrop-filter: blur(10px);
+    flex-shrink: 0;
+}
+
+.topbar::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-borderLight), transparent);
+}
+
+.topbar-content {
+    display: flex;
+    align-items: center;
+    padding: 0 var(--spacing-lg);
+    height: 100%;
+}
+
+.logo {
+    height: 50px;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    transition: filter var(--transition-normal);
+    /* 暗色主题：logo显示为白色 */
+    filter: brightness(0) invert(1);
+}
+
+/* 亮色主题：logo显示为黑色 */
+body.light-theme .logo {
+    filter: brightness(0) invert(0);
+}
+
+.logo:hover {
+    transform: scale(1.05);
+    transition: transform var(--transition-normal);
+}
+
+/* 应用容器 */
+.app-container {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+    position: relative;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+        radial-gradient(circle at 20% 30%, rgba(99, 102, 241, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(139, 92, 246, 0.1) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* 左侧工具栏 */
+.sidebar {
+    width: 72px;
+    background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-background) 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--spacing-md) 0;
+    border-right: 1px solid var(--color-border);
+    z-index: 10;
+    box-shadow: var(--shadow-md);
+    position: relative;
+    backdrop-filter: blur(10px);
+    height: 100%;
+    overflow-y: auto;
+}
+
+.sidebar::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, var(--color-borderLight), transparent);
+}
+
+.main-area {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    background-image: 
+        linear-gradient(45deg, var(--color-surface) 25%, transparent 25%), 
+        linear-gradient(-45deg, var(--color-surface) 25%, transparent 25%), 
+        linear-gradient(45deg, transparent 75%, var(--color-surface) 75%), 
+        linear-gradient(-45deg, transparent 75%, var(--color-surface) 75%);
+    background-size: 28px 28px;
+    background-position: 0 0, 0 14px, 14px -14px, -14px 0px;
+    z-index: 1;
+    height: 100%;
+    overflow: auto;
+}
+
+/* 右侧面板 */
+.panels {
+    width: 80px;
+    background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-background) 100%);
+    border-left: 1px solid var(--color-border);
+    padding: var(--spacing-md) var(--spacing-sm);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    box-shadow: var(--shadow-md);
+    position: relative;
+    backdrop-filter: blur(10px);
+    height: 100%;
+    overflow-y: auto;
+}
+
+.panels::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, var(--color-borderLight), transparent);
+}
+
+/* 工具按钮 */
+.tool-btn {
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--color-textSecondary);
+    cursor: pointer;
+    margin-bottom: var(--spacing-xs);
+    transition: all var(--transition-normal);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.tool-btn svg {
+    width: 20px;
+    height: 20px;
+    stroke-width: 2;
+    transition: all var(--transition-fast);
+}
+
+.tool-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-md);
+    background: var(--color-primaryLight);
+    opacity: 0;
+    transition: opacity var(--transition-normal);
+}
+
+.tool-btn::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 0;
+    background: var(--color-primary);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    transition: height var(--transition-normal);
+}
+
+.tool-btn:hover {
+    background: var(--color-surfaceHover);
+    border-color: var(--color-borderLight);
+    color: var(--color-text);
+    transform: translateY(-2px);
+}
+
+.tool-btn:hover::before {
+    opacity: 1;
+}
+
+.tool-btn.active {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primaryHover) 100%);
+    border-color: var(--color-primary);
+    color: white;
+    box-shadow: var(--shadow-glow), var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+.tool-btn.active::after {
+    height: 24px;
+}
+
+.tool-btn.active::before {
+    opacity: 0;
+}
+
+.tool-btn.active svg {
+    transform: scale(1.1);
+}
+
+/* 面板按钮 */
+.panel-btn {
+    width: 64px;
+    height: 64px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    background: var(--color-surfaceHover);
+    color: var(--color-text);
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.panel-btn svg {
+    width: 24px;
+    height: 24px;
+    stroke-width: 2;
+    transition: all var(--transition-fast);
+}
+
+.panel-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--color-primaryLight), var(--color-accent));
+    opacity: 0;
+    transition: opacity var(--transition-normal);
+}
+
+.panel-btn:hover {
+    background: var(--color-surfaceElevated);
+    border-color: var(--color-primary);
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: var(--shadow-lg);
+}
+
+.panel-btn:hover::before {
+    opacity: 0.1;
+}
+
+.panel-btn:hover svg {
+    transform: scale(1.15);
+    color: var(--color-primary);
+}
+
+.panel-btn.active {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
+    border-color: var(--color-primary);
+    color: white;
+    box-shadow: var(--shadow-glow), var(--shadow-lg);
+}
+
+.panel-btn.active::before {
+    opacity: 0;
+}
+
+/* 画布容器 */
+#canvas-container {
+    box-shadow: var(--shadow-xl);
+    background: white;
+    position: relative;
+    cursor: crosshair;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 2px solid var(--color-border);
+    /* 确保画布容器保持正方形，使用width和height而不是aspect-ratio */
+    flex-shrink: 0;
+    /* 确保canvas元素也是正方形 */
+    display: block;
+}
+
+#mainCanvas { 
+    position: relative; 
+    z-index: 1; 
+    display: block;
+}
+#gridCanvas { 
+    position: absolute; 
+    z-index: 2; 
+    top: 0; 
+    left: 0; 
+    pointer-events: none;
+    display: block;
+}
+#labelCanvas { 
+    position: absolute; 
+    z-index: 3; 
+    top: 0; 
+    left: 0; 
+    pointer-events: none;
+    display: block;
+}
+
+canvas {
+    display: block;
+    image-rendering: pixelated;
+    /* 不要设置width和height，让canvas使用其原生像素尺寸 */
+}
+
+/* 分隔线 */
+.divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-border), transparent);
+    width: 60%;
+    margin: var(--spacing-sm) auto;
+}
+
+/* 弹窗遮罩 */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(8px);
+    animation: fadeIn var(--transition-normal);
+}
+
+.modal-overlay.active {
+    display: flex;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* 弹窗卡片 */
+.modal-card {
+    background: var(--color-surfaceElevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    padding: var(--spacing-lg);
+    max-width: 520px;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-xl);
+    animation: modalSlideIn var(--transition-slow) ease-out;
+    position: relative;
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-30px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes modalSlideOut {
+    from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-30px) scale(0.95);
+    }
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-lg);
+    padding-bottom: var(--spacing-md);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.modal-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--color-text);
+    margin: 0;
+    letter-spacing: -0.3px;
+}
+
+.modal-close {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    color: var(--color-textSecondary);
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    transition: all var(--transition-fast);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.modal-close svg {
+    width: 18px;
+    height: 18px;
+}
+
+.modal-close:hover {
+    background: var(--color-surfaceHover);
+    color: var(--color-text);
+    transform: rotate(90deg);
+}
+
+.modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+}
+
+/* 卡片样式 */
+.card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-lg);
+    transition: all var(--transition-normal);
+}
+
+.card:hover {
+    border-color: var(--color-borderLight);
+    box-shadow: var(--shadow-sm);
+    transform: translateY(-1px);
+}
+
+.card + .card {
+    margin-top: 0;
+}
+
+.card-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--color-textSecondary);
+    margin: 0 0 var(--spacing-md) 0;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 表单元素 */
+.field {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-surfaceHover);
+    color: var(--color-text);
+    font-size: 13px;
+    transition: all var(--transition-fast);
+    font-family: inherit;
+}
+
+.field:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-primaryLight);
+    background: var(--color-surfaceElevated);
+}
+
+.field::placeholder {
+    color: var(--color-textTertiary);
+}
+
+select.field {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23a0a0b5' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+}
+
+input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    accent-color: var(--color-primary);
+}
+
+input[type="color"] {
+    width: 100%;
+    height: 56px;
+    border: 2px solid var(--color-border);
+    background: var(--color-surfaceHover);
+    cursor: pointer;
+    border-radius: var(--radius-md);
+    transition: all var(--transition-fast);
+}
+
+input[type="color"]:hover {
+    border-color: var(--color-borderLight);
+    box-shadow: var(--shadow-sm);
+}
+
+/* 按钮 */
+.action-btn {
+    width: 100%;
+    padding: 14px 20px;
+    background: var(--color-surfaceHover);
+    color: var(--color-text);
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all var(--transition-fast);
+    box-shadow: var(--shadow-sm);
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    position: relative;
+    overflow: hidden;
+}
+
+.action-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), transparent);
+    opacity: 0;
+    transition: opacity var(--transition-fast);
+}
+
+.action-btn svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2.5;
+    flex-shrink: 0;
+}
+
+.action-btn:hover {
+    background: var(--color-surfaceElevated);
+    border-color: var(--color-primary);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.action-btn:hover::before {
+    opacity: 1;
+}
+
+.action-btn:active {
+    transform: translateY(0);
+    box-shadow: var(--shadow-sm);
+}
+
+.action-btn.primary {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primaryHover) 100%);
+    border-color: var(--color-primary);
+    color: white;
+    box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
+}
+
+.action-btn.primary::before {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), transparent);
+}
+
+.action-btn.primary:hover {
+    background: linear-gradient(135deg, var(--color-primaryHover) 0%, #4338ca 100%);
+    box-shadow: 0 6px 24px rgba(99, 102, 241, 0.45), 0 0 0 1px rgba(99, 102, 241, 0.2);
+    transform: translateY(-2px);
+}
+
+.action-btn.primary:active {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
+}
+
+/* 在controls-row中的primary按钮优化 */
+.controls-row .action-btn.primary {
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+.controls-row .action-btn.primary svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2.5;
+}
+
+.action-btn.compact {
+    padding: 12px 18px;
+    font-size: 13px;
+    min-height: 44px;
+}
+
+.action-btn.icon-only {
+    width: auto;
+    padding: 12px;
+    min-width: 44px;
+}
+
+/* 调色板 */
+.color-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: var(--spacing-sm);
+    padding: var(--spacing-xs);
+}
+
+.color-swatch {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all var(--transition-fast);
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+}
+
+.color-swatch::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+    opacity: 0;
+    transition: opacity var(--transition-fast);
+}
+
+.color-swatch:hover {
+    border-color: rgba(255, 255, 255, 0.6);
+    transform: scale(1.12);
+    box-shadow: var(--shadow-md);
+}
+
+.color-swatch:hover::after {
+    opacity: 1;
+}
+
+.color-swatch.selected {
+    border-color: var(--color-primary);
+    transform: scale(1.18);
+    box-shadow: 0 0 0 2px var(--color-primaryLight), var(--shadow-md);
+}
+
+/* 辅助类 */
+.row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--spacing-sm) 0;
+}
+
+.hint {
+    font-size: 11px;
+    color: var(--color-textSecondary);
+    line-height: 1.5;
+    margin-top: var(--spacing-xs);
+}
+
+.controls-row {
+    display: flex;
+    gap: var(--spacing-md);
+    margin-top: var(--spacing-md);
+    align-items: center;
+}
+
+.controls-row button {
+    margin-top: 0;
+    flex-shrink: 0;
+}
+
+.controls-row .field {
+    margin-top: 0;
+    flex: 1;
+}
+
+/* 添加按钮特殊样式 */
+.controls-row .action-btn.primary {
+    min-width: 110px;
+    width: auto;
+    padding: 14px 22px;
+    white-space: nowrap;
+}
+
+.controls-row .action-btn.primary.compact {
+    min-width: 100px;
+    padding: 12px 20px;
+}
+
+/* 按钮组布局优化 */
+.button-group {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-md);
+}
+
+.button-group.full-width {
+    grid-template-columns: 1fr;
+}
+
+.button-group.two-column {
+    grid-template-columns: 1fr 1fr;
+}
+
+.swatch-preview {
+    width: 100%;
+    height: 40px;
+    border-radius: var(--radius-md);
+    border: 2px solid var(--color-border);
+    margin-bottom: var(--spacing-sm);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3), var(--shadow-sm);
+    transition: all var(--transition-fast);
+}
+
+.swatch-preview:hover {
+    border-color: var(--color-borderLight);
+}
+
+/* 颜色库颜色列表 */
+.library-color-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--spacing-sm);
+    max-height: 320px;
+    overflow-y: auto;
+    padding-right: var(--spacing-xs);
+    margin-top: var(--spacing-sm);
+}
+
+.library-color-grid::-webkit-scrollbar {
+    width: 6px;
+}
+
+.library-color-grid::-webkit-scrollbar-thumb {
+    background: var(--color-borderLight);
+    border-radius: var(--radius-sm);
+}
+
+.library-color-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    background: var(--color-surfaceHover);
+    transition: all var(--transition-fast);
+}
+
+.library-color-item:hover {
+    border-color: var(--color-primary);
+    background: var(--color-primaryLight);
+    transform: translateX(4px);
+    box-shadow: var(--shadow-sm);
+}
+
+.library-color-swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--color-border);
+    flex-shrink: 0;
+    box-shadow: var(--shadow-sm);
+}
+
+.library-color-name {
+    font-size: 12px;
+    color: var(--color-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+}
+
+/* 工具提示 */
+.tooltip {
+    position: absolute;
+    background: rgba(0, 0, 0, 0.95);
+    color: white;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity var(--transition-fast);
+    box-shadow: var(--shadow-md);
+    backdrop-filter: blur(10px);
+}
+
+.tooltip::after {
+    content: '';
+    position: absolute;
+    border: 6px solid transparent;
+}
+
+.panel-btn .tooltip {
+    right: calc(100% + 12px);
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.panel-btn .tooltip::after {
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    border-left-color: rgba(0, 0, 0, 0.95);
+}
+
+.panel-btn:hover .tooltip,
+.tool-btn:hover .tooltip {
+    opacity: 1;
+}
+
+/* UI通知 */
+.ui-notification {
+    position: fixed;
+    top: var(--spacing-lg);
+    right: var(--spacing-lg);
+    background: var(--color-surfaceElevated);
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+    padding: var(--spacing-md) var(--spacing-lg);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    z-index: 2000;
+    opacity: 0;
+    transform: translateX(100%);
+    transition: all var(--transition-normal);
+    backdrop-filter: blur(10px);
+}
+
+.ui-notification.visible {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* 加载动画 */
+.spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--color-border);
+    border-top-color: var(--color-primary);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    display: inline-block;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* 滚动条样式 */
+.modal-card::-webkit-scrollbar,
+.library-color-grid::-webkit-scrollbar {
+    width: 8px;
+}
+
+.modal-card::-webkit-scrollbar-track,
+.library-color-grid::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.modal-card::-webkit-scrollbar-thumb,
+.library-color-grid::-webkit-scrollbar-thumb {
+    background: var(--color-borderLight);
+    border-radius: var(--radius-sm);
+}
+
+.modal-card::-webkit-scrollbar-thumb:hover,
+.library-color-grid::-webkit-scrollbar-thumb:hover {
+    background: var(--color-primary);
+}
+
+/* 底部控制栏容器 */
+.bottom-controls {
+    position: fixed;
+    bottom: var(--spacing-lg);
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-lg);
+    z-index: 100;
+}
+
+/* 底部缩放控制栏 */
+.zoom-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    background: var(--color-surfaceElevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    padding: var(--spacing-sm) var(--spacing-lg);
+    box-shadow: var(--shadow-xl);
+    backdrop-filter: blur(10px);
+}
+
+/* 画布尺寸控制 */
+.canvas-size-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    background: var(--color-surfaceElevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    padding: var(--spacing-sm) var(--spacing-lg);
+    box-shadow: var(--shadow-xl);
+    backdrop-filter: blur(10px);
+}
+
+.control-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-textSecondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-right: var(--spacing-xs);
+}
+
+.size-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-surfaceHover);
+    color: var(--color-text);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.size-btn:hover {
+    background: var(--color-surfaceElevated);
+    border-color: var(--color-primary);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.size-btn:active {
+    transform: translateY(0);
+}
+
+.size-btn svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2;
+}
+
+.size-display {
+    min-width: 70px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text);
+    padding: 0 var(--spacing-sm);
+}
+
+.size-select {
+    padding: 8px 12px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-surfaceHover);
+    color: var(--color-text);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    font-family: inherit;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23a0a0b5' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 32px;
+}
+
+.size-select:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-primaryLight);
+    background-color: var(--color-surfaceElevated);
+}
+
+.size-select:hover {
+    border-color: var(--color-borderLight);
+    background-color: var(--color-surfaceElevated);
+}
+
+.zoom-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-surfaceHover);
+    color: var(--color-text);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.zoom-btn:hover {
+    background: var(--color-surfaceElevated);
+    border-color: var(--color-primary);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.zoom-btn:active {
+    transform: translateY(0);
+}
+
+.zoom-btn svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2;
+}
+
+.zoom-display {
+    min-width: 60px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text);
+    padding: 0 var(--spacing-sm);
+}
+
+#zoomSlider {
+    width: 200px;
+    height: 6px;
+    border-radius: var(--radius-sm);
+    background: var(--color-surfaceHover);
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+}
+
+#zoomSlider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    cursor: pointer;
+    border: 2px solid var(--color-surfaceElevated);
+    box-shadow: var(--shadow-sm);
+    transition: all var(--transition-fast);
+}
+
+#zoomSlider::-webkit-slider-thumb:hover {
+    background: var(--color-primaryHover);
+    transform: scale(1.2);
+    box-shadow: var(--shadow-md);
+}
+
+#zoomSlider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    cursor: pointer;
+    border: 2px solid var(--color-surfaceElevated);
+    box-shadow: var(--shadow-sm);
+    transition: all var(--transition-fast);
+}
+
+#zoomSlider::-moz-range-thumb:hover {
+    background: var(--color-primaryHover);
+    transform: scale(1.2);
+    box-shadow: var(--shadow-md);
+}
+
+/* 亮色主题 */
+body.light-theme {
+    --color-background: #f5f5f7;
+    --color-surface: #ffffff;
+    --color-surfaceHover: #f0f0f0;
+    --color-surfaceElevated: #ffffff;
+    --color-text: #1d1d1f;
+    --color-textSecondary: #6e6e73;
+    --color-textTertiary: #86868b;
+    --color-border: #d2d2d7;
+    --color-borderLight: #e5e5ea;
+    --color-primary: #0071e3;
+    --color-primaryHover: #0077ed;
+    --color-primaryLight: rgba(0, 113, 227, 0.1);
+    --color-accent: #5856d6;
+    --color-accentHover: #4846c6;
+}
+
+body.light-theme {
+    background: linear-gradient(135deg, #f5f5f7 0%, #ffffff 100%);
+}
+
+body.light-theme::before {
+    background: 
+        radial-gradient(circle at 20% 30%, rgba(0, 113, 227, 0.05) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(88, 86, 214, 0.05) 0%, transparent 50%);
+}
+
+body.light-theme .topbar {
+    background: linear-gradient(180deg, #ffffff 0%, #f5f5f7 100%);
+    border-color: var(--color-border);
+}
+
+body.light-theme .sidebar,
+body.light-theme .panels {
+    background: linear-gradient(180deg, #ffffff 0%, #f5f5f7 100%);
+    border-color: var(--color-border);
+}
+
+body.light-theme .main-area {
+    background-image: 
+        linear-gradient(45deg, #ffffff 25%, transparent 25%), 
+        linear-gradient(-45deg, #ffffff 25%, transparent 25%), 
+        linear-gradient(45deg, transparent 75%, #ffffff 75%), 
+        linear-gradient(-45deg, transparent 75%, #ffffff 75%);
+}
+
+body.light-theme .modal-overlay {
+    background: rgba(0, 0, 0, 0.4);
+}
+
+body.light-theme .tooltip {
+    background: rgba(0, 0, 0, 0.9);
+    color: white;
+}
+
+body.light-theme .zoom-controls,
+body.light-theme .canvas-size-controls {
+    background: var(--color-surfaceElevated);
+    border-color: var(--color-border);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+body.light-theme .zoom-btn,
+body.light-theme .size-btn {
+    background: var(--color-surfaceHover);
+    border-color: var(--color-border);
+}
+
+body.light-theme .zoom-btn:hover,
+body.light-theme .size-btn:hover {
+    background: var(--color-surfaceElevated);
+    border-color: var(--color-primary);
+}
+
+body.light-theme #zoomSlider,
+body.light-theme .size-select {
+    background: var(--color-surfaceHover);
+}
+
+body.light-theme #zoomSlider::-webkit-slider-thumb {
+    background: var(--color-primary);
+    border-color: var(--color-surfaceElevated);
+}
+
+body.light-theme #zoomSlider::-moz-range-thumb {
+    background: var(--color-primary);
+    border-color: var(--color-surfaceElevated);
+}

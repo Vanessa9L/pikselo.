@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixel Studio</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="icons.js"></script>
+    <script src="ui.js"></script>
+    <script src="init.js"></script>
+</head>
+<body>
+
+    <!-- 顶部栏 -->
+    <div class="topbar">
+        <div class="topbar-content">
+            <img src="logo.svg" alt="Pixel Studio" class="logo">
+        </div>
+    </div>
+
+    <div class="app-container">
+    <div class="sidebar">
+        <button class="tool-btn active" onclick="app.setTool('pen')" data-tooltip="画笔 (P)"></button>
+        <button class="tool-btn" onclick="app.setTool('eraser')" data-tooltip="橡皮 (E)"></button>
+        <button class="tool-btn" onclick="app.setTool('bucket')" data-tooltip="油漆桶 (B)"></button>
+        <button class="tool-btn" onclick="app.setTool('picker')" data-tooltip="取色器 (I)"></button>
+        <div class="divider"></div>
+        <button class="tool-btn" onclick="app.undo()" data-tooltip="撤销 (Ctrl+Z)"></button>
+        <button class="tool-btn" onclick="app.clear()" data-tooltip="清空"></button>
+    </div>
+
+    <div class="main-area">
+        <div id="canvas-container">
+            <canvas id="mainCanvas"></canvas>
+            <canvas id="gridCanvas"></canvas>
+            <canvas id="labelCanvas"></canvas>
+        </div>
+    </div>
+
+    <div class="panels">
+        <button class="panel-btn" id="colorBtn" onclick="openModal('colorModal')" data-tooltip="颜色"></button>
+        <button class="panel-btn" id="nameBtn" onclick="openModal('nameModal')" data-tooltip="颜色命名"></button>
+        <button class="panel-btn" id="libraryBtn" onclick="openModal('libraryModal')" data-tooltip="颜色库"></button>
+        <button class="panel-btn" id="imageBtn" onclick="openModal('imageConvertModal')" data-tooltip="图片转像素"></button>
+        <button class="panel-btn" id="settingsBtn" onclick="openModal('settingsModal')" data-tooltip="设置"></button>
+        <div style="margin-top: auto;"></div>
+        <button class="panel-btn" id="themeBtn" onclick="app.toggleTheme()" data-tooltip="主题切换"></button>
+        <button class="panel-btn" id="exportBtn" onclick="openModal('exportModal')" data-tooltip="导出"></button>
+    </div>
+    </div>
+
+    <!-- 颜色选择弹窗 -->
+    <div class="modal-overlay" id="colorModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title">颜色选择</h3>
+                <button class="modal-close" onclick="closeModal('colorModal')"></button>
+            </div>
+            <div class="modal-body">
+                <div class="card">
+                    <div class="card-title">颜色选择器</div>
+                    <input type="color" id="colorPicker" value="#000000" onchange="app.setColor(this.value)">
+                </div>
+                <div class="card">
+                    <div class="card-title">调色板</div>
+                    <div class="color-grid" id="palette"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 颜色命名弹窗 -->
+    <div class="modal-overlay" id="nameModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title">颜色命名</h3>
+                <button class="modal-close" onclick="closeModal('nameModal')"></button>
+            </div>
+            <div class="modal-body">
+                <div class="card">
+                    <div class="card-title">当前颜色</div>
+                    <div class="swatch-preview" id="currentColorPreview"></div>
+                    <div class="hint" id="currentColorName" style="margin-top: var(--spacing-sm); padding: var(--spacing-md); background: var(--color-surfaceHover); border-radius: var(--radius-md); border: 1px solid var(--color-border); font-size: 12px; line-height: 1.6; color: var(--color-text);">-</div>
+                </div>
+                <div class="card">
+                    <div class="card-title">设置名称</div>
+                    <div class="hint" style="margin-bottom: var(--spacing-sm);">仅支持英文字母 + 数字</div>
+                    <input class="field" id="colorNameInput" placeholder="例如: A12">
+                    <div class="button-group two-column" style="margin-top: var(--spacing-md);">
+                        <button class="action-btn primary" id="setColorNameBtn">
+                            <span class="btn-icon"></span>
+                            <span>设置</span>
+                        </button>
+                        <button class="action-btn" id="clearColorNameBtn">
+                            <span class="btn-icon"></span>
+                            <span>清除</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 颜色库弹窗 -->
+    <div class="modal-overlay" id="libraryModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title">颜色库管理</h3>
+                <button class="modal-close" onclick="closeModal('libraryModal')"></button>
+            </div>
+            <div class="modal-body">
+                <div class="card">
+                    <div class="card-title">颜色库选择</div>
+                    <select class="field" id="librarySelect"></select>
+                </div>
+                <div class="card">
+                    <div class="card-title">新建颜色库</div>
+                    <div class="controls-row">
+                        <input class="field" id="newLibraryInput" placeholder="输入新库名称">
+                        <button class="action-btn primary" id="addLibraryBtn">
+                            <span class="btn-icon"></span>
+                            <span>添加</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title">导入/导出</div>
+                    <div class="button-group two-column">
+                        <button class="action-btn" id="exportCurrentBtn">
+                            <span class="btn-icon"></span>
+                            <span>导出当前</span>
+                        </button>
+                        <button class="action-btn" id="exportAllBtn">
+                            <span class="btn-icon"></span>
+                            <span>导出全部</span>
+                        </button>
+                    </div>
+                    <div style="margin-top: var(--spacing-md);">
+                        <select class="field" id="importModeSelect">
+                            <option value="merge">导入模式: 合并</option>
+                            <option value="replace">导入模式: 覆盖</option>
+                        </select>
+                    </div>
+                    <div style="margin-top: var(--spacing-sm);">
+                        <label style="display: block; cursor: pointer;">
+                            <input class="field" type="file" id="importLibraryFile" accept="application/json" style="display: none;">
+                            <button class="action-btn" type="button" onclick="document.getElementById('importLibraryFile').click()">
+                                <span class="btn-icon"></span>
+                                <span>导入 JSON</span>
+                            </button>
+                        </label>
+                    </div>
+                    <div class="hint" style="margin-top: var(--spacing-sm);">合并: 合并同名库 | 覆盖: 覆盖同名库</div>
+                </div>
+                <div class="card">
+                    <div class="card-title">库中颜色</div>
+                    <div class="library-color-grid" id="libraryColors"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 设置弹窗 -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title">设置</h3>
+                <button class="modal-close" onclick="closeModal('settingsModal')"></button>
+            </div>
+            <div class="modal-body">
+                <div class="card">
+                    <div class="row">
+                        <span>显示网格</span>
+                        <input type="checkbox" id="gridToggle" checked onchange="app.toggleGrid(this.checked)">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 导出弹窗 -->
+    <div class="modal-overlay" id="exportModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title">导出像素画</h3>
+                <button class="modal-close" onclick="closeModal('exportModal')"></button>
+            </div>
+            <div class="modal-body">
+                <div class="card">
+                    <div class="card-title">导出尺寸</div>
+                    <select class="field" id="exportSizeSelect">
+                        <option value="16">512×512 (16x)</option>
+                        <option value="32" selected>1024×1024 (32x)</option>
+                        <option value="64">2048×2048 (64x)</option>
+                    </select>
+                </div>
+                <button class="action-btn primary" onclick="app.download(); closeModal('exportModal');" style="margin-top: var(--spacing-md);">
+                    <span class="btn-icon"></span>
+                    <span>下载 PNG</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 图片转像素弹窗 -->
+    <div class="modal-overlay" id="imageConvertModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title">图片转像素画</h3>
+                <button class="modal-close" onclick="closeModal('imageConvertModal')"></button>
+            </div>
+            <div class="modal-body">
+                <div class="card">
+                    <div class="card-title">选择图片</div>
+                    <input type="file" id="imageUpload" accept="image/*" style="display: none;" onchange="app.handleImageUpload(event)">
+                    <button class="action-btn primary" onclick="document.getElementById('imageUpload').click()" style="width: 100%;">
+                        <span class="btn-icon"></span>
+                        <span>选择图片</span>
+                    </button>
+                </div>
+                <div class="card">
+                    <div class="card-title">转换尺寸</div>
+                    <div class="hint" style="margin-bottom: var(--spacing-sm);">选择像素画的分辨率</div>
+                    <select class="field" id="convertSizeSelect">
+                        <option value="16">16×16</option>
+                        <option value="32" selected>32×32</option>
+                        <option value="48">48×48</option>
+                        <option value="64">64×64</option>
+                        <option value="96">96×96</option>
+                        <option value="128">128×128</option>
+                    </select>
+                </div>
+                <div class="card">
+                    <div class="card-title">转换选项</div>
+                    <div class="row" style="margin-bottom: var(--spacing-sm);">
+                        <span>颜色量化</span>
+                        <input type="checkbox" id="enableQuantization" checked>
+                    </div>
+                    <div class="hint">启用颜色量化可以减少颜色数量，使像素画更清晰</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 隐藏的文件输入（保留用于兼容） -->
+    <input type="file" id="imageUploadHidden" accept="image/*" style="display: none;">
+
+    <!-- 底部控制栏 -->
+    <div class="bottom-controls">
+        <!-- 缩放控制 -->
+        <div class="zoom-controls">
+            <button class="zoom-btn" id="zoomOutBtn" onclick="app.zoomOut()" data-tooltip="缩小">
+                <span class="btn-icon"></span>
+            </button>
+            <div class="zoom-display">
+                <span id="zoomValue">100%</span>
+            </div>
+            <input type="range" id="zoomSlider" min="25" max="500" value="100" step="25" oninput="app.setZoom(parseInt(this.value))">
+            <button class="zoom-btn" id="zoomInBtn" onclick="app.zoomIn()" data-tooltip="放大">
+                <span class="btn-icon"></span>
+            </button>
+            <button class="zoom-btn" id="zoomResetBtn" onclick="app.resetZoom()" data-tooltip="重置缩放">
+                <span class="btn-icon"></span>
+            </button>
+        </div>
+        
+        <!-- 画布尺寸控制 -->
+        <div class="canvas-size-controls">
+            <div class="control-label">画布尺寸</div>
+            <button class="size-btn" id="canvasSizeDecrease" onclick="app.decreaseCanvasSize()" data-tooltip="减小画布">
+                <span class="btn-icon"></span>
+            </button>
+            <div class="size-display">
+                <span id="canvasSizeValue">32×32</span>
+            </div>
+            <button class="size-btn" id="canvasSizeIncrease" onclick="app.increaseCanvasSize()" data-tooltip="增大画布">
+                <span class="btn-icon"></span>
+            </button>
+            <select class="size-select" id="canvasSizeSelect" onchange="app.setCanvasSize(parseInt(this.value))">
+                <option value="16">16×16</option>
+                <option value="32" selected>32×32</option>
+                <option value="48">48×48</option>
+                <option value="64">64×64</option>
+                <option value="96">96×96</option>
+                <option value="128">128×128</option>
+            </select>
+        </div>
+    </div>
+
+<script>
+class PixelEditor {
+    constructor(size = 32, pixelSize = null) {
+        this.size = size;           // 网格尺寸 (例如 32x32)
+        // 如果没有指定pixelSize，根据画布尺寸自动计算合适的pixelSize
+        // 目标：保持画布在合理的大小范围内，同时确保每个像素格足够大以清晰显示文字标签
+        // 最小pixelSize为12px，确保文字清晰可见（即使放大后）
+        if (pixelSize === null) {
+            // 根据画布尺寸动态调整pixelSize
+            // 确保pixelSize足够大以显示文字（最小12px），同时控制画布总大小
+            if (size <= 32) {
+                this.pixelSize = 20;
+            } else if (size <= 48) {
+                this.pixelSize = 16;
+            } else if (size <= 64) {
+                this.pixelSize = 14;
+            } else if (size <= 96) {
+                this.pixelSize = 12;
+            } else {
+                // 128×128及以上，使用最小12px以确保文字清晰
+                this.pixelSize = 12;
+            }
+        } else {
+            this.pixelSize = pixelSize;
+        }
+        this.width = this.size * this.pixelSize;
+        this.height = this.size * this.pixelSize;
+
+        // 状态
+        this.currentColor = '#000000';
+        this.currentTool = 'pen';
+        this.isDrawing = false;
+        this.showGrid = true;
+        
+        // 缩放相关
+        this.zoomLevel = 100; // 百分比
+        this.minZoom = 25;
+        this.maxZoom = 500;
+        
+        // 主题
+        this.isLightTheme = false;
+        
+        // 历史记录 (Undo)
+        this.history = [];
+        this.historyStep = -1;
+
+        // DOM 元素
+        this.canvas = document.getElementById('mainCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.gridCanvas = document.getElementById('gridCanvas');
+        this.gridCtx = this.gridCanvas.getContext('2d');
+        this.labelCanvas = document.getElementById('labelCanvas');
+        this.labelCtx = this.labelCanvas.getContext('2d');
+        this.container = document.getElementById('canvas-container');
+
+        // 颜色库
+        this.colorLibraries = { Default: {} };
+        this.currentLibraryName = 'Default';
+        
+        this.init();
+    }
+
+    init() {
+        // 设置画布大小
+        this.canvas.width = this.width;
+        this.canvas.height = this.height;
+        this.gridCanvas.width = this.width;
+        this.gridCanvas.height = this.height;
+        this.labelCanvas.width = this.width;
+        this.labelCanvas.height = this.height;
+        this.container.style.width = this.width + 'px';
+        this.container.style.height = this.height + 'px';
+
+        // 优化文字渲染设置 - 确保文字清晰
+        this.labelCtx.imageSmoothingEnabled = false; // 保持像素风格
+        this.labelCtx.textBaseline = 'middle';
+        this.labelCtx.textAlign = 'center';
+        
+        // 优化canvas渲染质量，确保放大后文字清晰
+        this.canvas.style.imageRendering = 'pixelated';
+        this.canvas.style.imageRendering = '-moz-crisp-edges';
+        this.canvas.style.imageRendering = 'crisp-edges';
+        this.gridCanvas.style.imageRendering = 'pixelated';
+        this.gridCanvas.style.imageRendering = '-moz-crisp-edges';
+        this.gridCanvas.style.imageRendering = 'crisp-edges';
+        this.labelCanvas.style.imageRendering = 'pixelated';
+        this.labelCanvas.style.imageRendering = '-moz-crisp-edges';
+        this.labelCanvas.style.imageRendering = 'crisp-edges';
+
+        // 初始化数据模型 (二维数组，null 代表透明)
+        this.data = Array(this.size).fill().map(() => Array(this.size).fill(null));
+
+        // 绑定事件
+        this.canvas.addEventListener('mousedown', this.handleStart.bind(this));
+        window.addEventListener('mousemove', this.handleMove.bind(this));
+        window.addEventListener('mouseup', this.handleEnd.bind(this));
+        
+        // 绑定缩放事件
+        this.setupZoomControls();
+        this.setupWheelZoom();
+        
+        // 初始化画布尺寸控制
+        this.setupCanvasSizeControls();
+        
+        // 初始化主题
+        this.initTheme();
+        
+        // 初始化调色板
+        this.initPalette();
+        // 初始化颜色库 UI
+        this.initLibrariesUI();
+        // 保存初始状态
+        this.saveState();
+        // 绘制网格
+        this.drawGrid();
+        // 绘制名称
+        this.redrawLabels();
+    }
+
+    // --- 工具逻辑 ---
+
+    setTool(tool) {
+        this.currentTool = tool;
+        document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+        // 简单的根据图标匹配高亮，实际开发建议用 ID
+        const iconMap = {'pen':0, 'eraser':1, 'bucket':2, 'picker':3};
+        document.querySelectorAll('.tool-btn')[iconMap[tool]]?.classList.add('active');
+    }
+
+    setColor(color) {
+        this.currentColor = color;
+        document.getElementById('colorPicker').value = color;
+        this.updateSelectedSwatch(color);
+        this.updateColorNameDisplay();
+    }
+
+    getCurrentLibrary() {
+        return this.colorLibraries[this.currentLibraryName];
+    }
+
+    getColorName(color) {
+        if (!color) return null;
+        return this.getCurrentLibrary()[color] || null;
+    }
+
+    setColorName(name) {
+        const library = this.getCurrentLibrary();
+        if (!name) return;
+        library[this.currentColor] = name;
+        this.updateColorNameDisplay();
+        this.redrawLabels();
+        if (this.refreshLibraryColors) this.refreshLibraryColors();
+    }
+
+    clearColorName() {
+        const library = this.getCurrentLibrary();
+        delete library[this.currentColor];
+        this.updateColorNameDisplay();
+        this.redrawLabels();
+        if (this.refreshLibraryColors) this.refreshLibraryColors();
+    }
+
+    updateColorNameDisplay() {
+        const preview = document.getElementById('currentColorPreview');
+        const label = document.getElementById('currentColorName');
+        const input = document.getElementById('colorNameInput');
+        preview.style.backgroundColor = this.currentColor;
+        const name = this.getColorName(this.currentColor);
+        if (name) {
+            label.innerHTML = `<strong style="color: var(--accent);">${name}</strong> <span style="color: var(--text-secondary);">(${this.currentColor})</span>`;
+        } else {
+            label.innerHTML = `<span style="color: var(--text-secondary);">未命名</span> <span style="color: var(--text-secondary);">(${this.currentColor})</span>`;
+        }
+        if (input) input.value = name || '';
+    }
+
+    updateSelectedSwatch(color) {
+        document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+        const swatch = document.querySelector(`.color-swatch[data-color="${color}"]`);
+        if (swatch) swatch.classList.add('selected');
+    }
+
+    // --- 绘图核心 ---
+
+    getCoords(e) {
+        const rect = this.canvas.getBoundingClientRect();
+        const scale = this.zoomLevel / 100;
+        // 计算缩放后的实际像素大小
+        const scaledPixelSize = this.pixelSize * scale;
+        const x = Math.floor((e.clientX - rect.left) / scaledPixelSize);
+        const y = Math.floor((e.clientY - rect.top) / scaledPixelSize);
+        return { x, y };
+    }
+
+    handleStart(e) {
+        if (e.button !== 0) return; // 只响应左键
+        const { x, y } = this.getCoords(e);
+        if (x < 0 || x >= this.size || y < 0 || y >= this.size) return;
+
+        this.isDrawing = true;
+
+        if (this.currentTool === 'bucket') {
+            this.fill(x, y, this.currentColor);
+            this.saveState();
+        } else if (this.currentTool === 'picker') {
+            const color = this.data[y][x];
+            if (color) this.setColor(color);
+            this.setTool('pen');
+        } else {
+            this.plot(x, y); // 点击即画
+        }
+    }
+
+    handleMove(e) {
+        if (!this.isDrawing) return;
+        const { x, y } = this.getCoords(e);
+        
+        // 简单边界检查
+        if (x >= 0 && x < this.size && y >= 0 && y < this.size) {
+            if (this.currentTool === 'pen' || this.currentTool === 'eraser') {
+                this.plot(x, y);
+            }
+        }
+    }
+
+    handleEnd() {
+        if (this.isDrawing) {
+            this.isDrawing = false;
+            this.saveState(); // 每次画完一笔保存状态
+        }
+    }
+
+    plot(x, y) {
+        const color = this.currentTool === 'eraser' ? null : this.currentColor;
+        
+        // 性能优化：如果颜色没变，不重绘
+        if (this.data[y][x] === color) return;
+
+        this.data[y][x] = color;
+        this.drawPixel(x, y, color);
+    }
+
+    drawPixel(x, y, color) {
+        this.ctx.clearRect(x * this.pixelSize, y * this.pixelSize, this.pixelSize, this.pixelSize);
+        if (color) {
+            this.ctx.fillStyle = color;
+            this.ctx.fillRect(x * this.pixelSize, y * this.pixelSize, this.pixelSize, this.pixelSize);
+        }
+        this.drawLabelAt(x, y);
+    }
+
+    // --- 高级算法：油漆桶 (Flood Fill) ---
+    fill(startX, startY, targetColor) {
+        const startColor = this.data[startY][startX];
+        if (startColor === targetColor) return;
+
+        const stack = [[startX, startY]];
+        
+        while (stack.length) {
+            const [x, y] = stack.pop();
+            
+            if (x < 0 || x >= this.size || y < 0 || y >= this.size) continue;
+            if (this.data[y][x] !== startColor) continue;
+
+            this.data[y][x] = targetColor;
+            this.drawPixel(x, y, targetColor);
+
+            stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+        }
+    }
+
+    // --- 历史记录 (Undo) ---
+    saveState() {
+        // 如果我们在撤销中间画了新东西，删除后面的历史
+        if (this.historyStep < this.history.length - 1) {
+            this.history = this.history.slice(0, this.historyStep + 1);
+        }
+        // 深拷贝当前数据
+        const snapshot = JSON.parse(JSON.stringify(this.data));
+        this.history.push(snapshot);
+        this.historyStep++;
+    }
+
+    undo() {
+        if (this.historyStep > 0) {
+            this.historyStep--;
+            this.restoreState(this.history[this.historyStep]);
+        }
+    }
+
+    restoreState(state) {
+        this.data = JSON.parse(JSON.stringify(state));
+        this.ctx.clearRect(0, 0, this.width, this.height);
+        
+        for (let y = 0; y < this.size; y++) {
+            for (let x = 0; x < this.size; x++) {
+                if (this.data[y][x]) {
+                    this.ctx.fillStyle = this.data[y][x];
+                    this.ctx.fillRect(x * this.pixelSize, y * this.pixelSize, this.pixelSize, this.pixelSize);
+                }
+            }
+        }
+        this.redrawLabels();
+    }
+
+    // --- 辅助功能 ---
+
+    toggleGrid(show) {
+        this.showGrid = show;
+        this.drawGrid();
+    }
+
+    drawGrid() {
+        this.gridCtx.clearRect(0, 0, this.width, this.height);
+        if (!this.showGrid) return;
+
+        this.gridCtx.strokeStyle = 'rgba(0,0,0,0.1)';
+        this.gridCtx.beginPath();
+        for (let i = 0; i <= this.size; i++) {
+            this.gridCtx.moveTo(i * this.pixelSize, 0);
+            this.gridCtx.lineTo(i * this.pixelSize, this.height);
+            this.gridCtx.moveTo(0, i * this.pixelSize);
+            this.gridCtx.lineTo(this.width, i * this.pixelSize);
+        }
+        this.gridCtx.stroke();
+    }
+
+    clear() {
+        this.data = Array(this.size).fill().map(() => Array(this.size).fill(null));
+        this.ctx.clearRect(0, 0, this.width, this.height);
+        this.labelCtx.clearRect(0, 0, this.width, this.height);
+        this.saveState();
+    }
+
+    initPalette() {
+        const colors = ['#000000', '#1d2b53', '#7e2553', '#008751', '#ab5236', '#5f574f', '#c2c3c7', '#fff1e8', '#ff004d', '#ffa300', '#ffec27', '#00e436', '#29adff', '#83769c', '#ff77a8', '#ffccaa'];
+        const palette = document.getElementById('palette');
+        colors.forEach(c => {
+            const div = document.createElement('div');
+            div.className = 'color-swatch';
+            div.dataset.color = c;
+            div.style.backgroundColor = c;
+            div.onclick = () => this.setColor(c);
+            palette.appendChild(div);
+        });
+        this.updateSelectedSwatch(this.currentColor);
+    }
+
+    initLibrariesUI() {
+        const librarySelect = document.getElementById('librarySelect');
+        const addLibraryBtn = document.getElementById('addLibraryBtn');
+        const newLibraryInput = document.getElementById('newLibraryInput');
+        const setColorNameBtn = document.getElementById('setColorNameBtn');
+        const clearColorNameBtn = document.getElementById('clearColorNameBtn');
+        const colorNameInput = document.getElementById('colorNameInput');
+        const exportCurrentBtn = document.getElementById('exportCurrentBtn');
+        const exportAllBtn = document.getElementById('exportAllBtn');
+        const importLibraryFile = document.getElementById('importLibraryFile');
+        const importModeSelect = document.getElementById('importModeSelect');
+        const libraryColors = document.getElementById('libraryColors');
+
+        const refreshSelect = () => {
+            librarySelect.innerHTML = '';
+            Object.keys(this.colorLibraries).forEach(name => {
+                const option = document.createElement('option');
+                option.value = name;
+                option.textContent = name;
+                librarySelect.appendChild(option);
+            });
+            librarySelect.value = this.currentLibraryName;
+        };
+
+        const isValidName = (name) => /^[A-Za-z0-9]+$/.test(name);
+        const isValidHex = (value) => /^#[0-9A-Fa-f]{6}$/.test(value);
+
+        librarySelect.addEventListener('change', () => {
+            this.currentLibraryName = librarySelect.value;
+            this.updateColorNameDisplay();
+            this.redrawLabels();
+            this.refreshLibraryColors();
+        });
+
+        addLibraryBtn.addEventListener('click', () => {
+            const name = newLibraryInput.value.trim();
+            if (!isValidName(name)) return;
+            if (!this.colorLibraries[name]) {
+                this.colorLibraries[name] = {};
+                this.currentLibraryName = name;
+                refreshSelect();
+                this.updateColorNameDisplay();
+                this.redrawLabels();
+                this.refreshLibraryColors();
+            }
+            newLibraryInput.value = '';
+        });
+
+        setColorNameBtn.addEventListener('click', () => {
+            const name = colorNameInput.value.trim();
+            if (!isValidName(name)) return;
+            this.setColorName(name);
+        });
+
+        clearColorNameBtn.addEventListener('click', () => {
+            this.clearColorName();
+            colorNameInput.value = '';
+        });
+
+        const downloadJson = (filename, payload) => {
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            link.click();
+            URL.revokeObjectURL(url);
+        };
+
+        exportCurrentBtn.addEventListener('click', () => {
+            const payload = {
+                version: 1,
+                libraries: {
+                    [this.currentLibraryName]: this.getCurrentLibrary()
+                }
+            };
+            downloadJson(`color_library_${this.currentLibraryName}.json`, payload);
+        });
+
+        exportAllBtn.addEventListener('click', () => {
+            const payload = {
+                version: 1,
+                libraries: this.colorLibraries
+            };
+            downloadJson('color_libraries_all.json', payload);
+        });
+
+        importLibraryFile.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const data = JSON.parse(reader.result);
+                    const libraries = data && data.libraries ? data.libraries : data;
+                    if (!libraries || typeof libraries !== 'object') return;
+                    const mode = importModeSelect.value;
+                    Object.keys(libraries).forEach((name) => {
+                        if (!isValidName(name)) return;
+                        const lib = libraries[name];
+                        if (!lib || typeof lib !== 'object') return;
+                        const cleaned = {};
+                        Object.keys(lib).forEach((color) => {
+                            if (!isValidHex(color)) return;
+                            const n = String(lib[color]).trim();
+                            if (isValidName(n)) cleaned[color] = n;
+                        });
+                        if (mode === 'replace' || !this.colorLibraries[name]) {
+                            this.colorLibraries[name] = cleaned;
+                        } else {
+                            this.colorLibraries[name] = {
+                                ...this.colorLibraries[name],
+                                ...cleaned
+                            };
+                        }
+                    });
+                    refreshSelect();
+                    this.updateColorNameDisplay();
+                    this.redrawLabels();
+                    this.refreshLibraryColors();
+                } catch (err) {
+                    return;
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        });
+
+        this.refreshLibraryColors = () => {
+            if (!libraryColors) return;
+            const entries = Object.entries(this.getCurrentLibrary());
+            libraryColors.innerHTML = '';
+            if (entries.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'hint';
+                empty.style.textAlign = 'center';
+                empty.style.padding = '20px 0';
+                empty.style.color = 'var(--text-secondary)';
+                empty.textContent = '暂无颜色\n点击上方设置颜色名称';
+                libraryColors.appendChild(empty);
+                return;
+            }
+            entries.forEach(([color, name]) => {
+                const item = document.createElement('div');
+                item.className = 'library-color-item';
+                const swatch = document.createElement('div');
+                swatch.className = 'library-color-swatch';
+                swatch.style.backgroundColor = color;
+                const text = document.createElement('div');
+                text.className = 'library-color-name';
+                text.textContent = `${name}  ${color}`;
+                item.appendChild(swatch);
+                item.appendChild(text);
+                item.addEventListener('click', () => {
+                    this.setColor(color);
+                    colorNameInput.value = name;
+                });
+                libraryColors.appendChild(item);
+            });
+        };
+
+        refreshSelect();
+        this.updateColorNameDisplay();
+        this.refreshLibraryColors();
+    }
+
+    redrawLabels() {
+        this.labelCtx.clearRect(0, 0, this.width, this.height);
+        for (let y = 0; y < this.size; y++) {
+            for (let x = 0; x < this.size; x++) {
+                if (this.data[y][x]) {
+                    this.drawLabelAt(x, y);
+                }
+            }
+        }
+    }
+
+    drawLabelAt(x, y) {
+        const color = this.data[y][x];
+        const name = this.getColorName(color);
+        const left = x * this.pixelSize;
+        const top = y * this.pixelSize;
+        this.labelCtx.clearRect(left, top, this.pixelSize, this.pixelSize);
+        if (!name) return;
+
+        // 优化文字清晰度：根据pixelSize计算合适的字体大小
+        // 确保文字在放大后也能清晰可见
+        const padding = Math.max(1, Math.floor(this.pixelSize * 0.08));
+        const maxWidth = this.pixelSize - padding * 2;
+        
+        // 计算字体大小：使用pixelSize的60-70%，但确保最小可读性
+        // 对于12px的pixelSize，字体约为7-8px，放大后会更清晰
+        let fontSize = Math.floor(this.pixelSize * 0.65);
+        
+        // 确保最小字体大小，但不要超过像素格大小
+        if (fontSize < 8) fontSize = 8; // 最小字体8px以确保清晰
+        if (fontSize > this.pixelSize - padding * 2) {
+            fontSize = Math.max(8, this.pixelSize - padding * 2);
+        }
+        
+        // 使用清晰的等宽字体，优化渲染设置
+        this.labelCtx.font = `${fontSize}px 'Courier New', 'Consolas', 'Monaco', monospace`;
+        this.labelCtx.textAlign = 'center';
+        this.labelCtx.textBaseline = 'middle';
+        
+        // 优化文字渲染质量
+        this.labelCtx.imageSmoothingEnabled = false; // 保持像素风格
+        
+        const metrics = this.labelCtx.measureText(name);
+        
+        // 如果文字太宽，缩小字体，但保持最小可读性
+        if (metrics.width > maxWidth) {
+            const scaled = Math.floor(fontSize * (maxWidth / metrics.width));
+            fontSize = Math.max(8, scaled); // 最小字体保持8px
+            this.labelCtx.font = `${fontSize}px 'Courier New', 'Consolas', 'Monaco', monospace`;
+        }
+
+        // 使用高对比度颜色
+        const textColor = this.getContrastColor(color);
+        this.labelCtx.fillStyle = textColor;
+        
+        // 使用整数坐标以确保文字清晰（避免亚像素渲染）
+        const centerX = Math.round(left + this.pixelSize / 2);
+        const centerY = Math.round(top + this.pixelSize / 2);
+        
+        // 绘制文字，使用整数坐标确保清晰
+        this.labelCtx.fillText(
+            name,
+            centerX,
+            centerY
+        );
+    }
+
+    getContrastColor(hex) {
+        if (!hex) return '#000000';
+        const { r, g, b } = this.hexToRgb(hex);
+        const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        return luminance > 0.6 ? '#000000' : '#ffffff';
+    }
+
+    hexToRgb(hex) {
+        const value = hex.replace('#', '');
+        const r = parseInt(value.slice(0, 2), 16);
+        const g = parseInt(value.slice(2, 4), 16);
+        const b = parseInt(value.slice(4, 6), 16);
+        return { r, g, b };
+    }
+
+    handleImageUpload(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        
+        // 获取转换尺寸
+        const convertSizeSelect = document.getElementById('convertSizeSelect');
+        const convertSize = convertSizeSelect ? parseInt(convertSizeSelect.value) : this.size;
+        const enableQuantization = document.getElementById('enableQuantization') ? document.getElementById('enableQuantization').checked : true;
+        
+        // 如果尺寸不同，先调整画布尺寸
+        if (convertSize !== this.size) {
+            this.setCanvasSize(convertSize);
+        }
+        
+        this.loadImageToPixels(file, enableQuantization);
+        closeModal('imageConvertModal');
+    }
+
+    loadImageToPixels(file, enableQuantization = true) {
+        const reader = new FileReader();
+        reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+                // 使用高质量缩放
+                const tempCanvas = document.createElement('canvas');
+                tempCanvas.width = this.size;
+                tempCanvas.height = this.size;
+                const tCtx = tempCanvas.getContext('2d');
+                
+                // 先使用高质量缩放
+                tCtx.imageSmoothingEnabled = true;
+                tCtx.imageSmoothingQuality = 'high';
+                
+                // 计算缩放比例，保持宽高比
+                const scale = Math.min(this.size / img.width, this.size / img.height);
+                const drawW = img.width * scale;
+                const drawH = img.height * scale;
+                const offsetX = (this.size - drawW) / 2;
+                const offsetY = (this.size - drawH) / 2;
+
+                // 绘制到临时canvas
+                tCtx.clearRect(0, 0, this.size, this.size);
+                tCtx.drawImage(img, offsetX, offsetY, drawW, drawH);
+
+                // 获取像素数据
+                let imageData = tCtx.getImageData(0, 0, this.size, this.size);
+                
+                // 如果启用颜色量化，进行颜色量化处理
+                if (enableQuantization) {
+                    imageData = this.quantizeColors(imageData);
+                }
+                
+                const pixels = imageData.data;
+                this.data = Array(this.size).fill().map(() => Array(this.size).fill(null));
+                
+                for (let y = 0; y < this.size; y++) {
+                    for (let x = 0; x < this.size; x++) {
+                        const idx = (y * this.size + x) * 4;
+                        const r = pixels[idx];
+                        const g = pixels[idx + 1];
+                        const b = pixels[idx + 2];
+                        const a = pixels[idx + 3];
+                        if (a < 10) {
+                            this.data[y][x] = null;
+                        } else {
+                            this.data[y][x] = this.rgbToHex(r, g, b);
+                        }
+                    }
+                }
+
+                // 重绘画布
+                this.ctx.clearRect(0, 0, this.width, this.height);
+                for (let y = 0; y < this.size; y++) {
+                    for (let x = 0; x < this.size; x++) {
+                        const color = this.data[y][x];
+                        if (color) {
+                            this.ctx.fillStyle = color;
+                            this.ctx.fillRect(x * this.pixelSize, y * this.pixelSize, this.pixelSize, this.pixelSize);
+                        }
+                    }
+                }
+                this.redrawLabels();
+                this.saveState();
+            };
+            img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    // 颜色量化算法 - 使用中位切分算法简化版
+    quantizeColors(imageData) {
+        const data = imageData.data;
+        const quantizedData = new Uint8ClampedArray(data.length);
+        
+        // 量化级别：将RGB值量化到更少的级别
+        const levels = 8; // 每个通道量化到8个级别
+        const step = 256 / levels;
+        
+        for (let i = 0; i < data.length; i += 4) {
+            // 量化RGB值
+            const r = Math.floor(data[i] / step) * step;
+            const g = Math.floor(data[i + 1] / step) * step;
+            const b = Math.floor(data[i + 2] / step) * step;
+            const a = data[i + 3];
+            
+            quantizedData[i] = Math.min(255, r);
+            quantizedData[i + 1] = Math.min(255, g);
+            quantizedData[i + 2] = Math.min(255, b);
+            quantizedData[i + 3] = a;
+        }
+        
+        return new ImageData(quantizedData, imageData.width, imageData.height);
+    }
+
+    rgbToHex(r, g, b) {
+        const toHex = (value) => value.toString(16).padStart(2, '0');
+        return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+    }
+
+    download() {
+        // 获取导出尺寸倍数
+        const exportSizeSelect = document.getElementById('exportSizeSelect');
+        const scale = exportSizeSelect ? parseInt(exportSizeSelect.value) : 32;
+        const exportSize = this.size * scale;
+
+        // 创建一个高分辨率的临时 canvas
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = exportSize;
+        tempCanvas.height = exportSize;
+        const tCtx = tempCanvas.getContext('2d');
+        
+        // 禁用图像平滑以保持像素风格
+        tCtx.imageSmoothingEnabled = false;
+
+        // 绘制像素，每个像素放大到指定倍数
+        this.data.forEach((row, y) => {
+            row.forEach((color, x) => {
+                if (color) {
+                    tCtx.fillStyle = color;
+                    tCtx.fillRect(x * scale, y * scale, scale, scale);
+                }
+            });
+        });
+
+        // 在导出的图片上也绘制颜色名称
+        this.data.forEach((row, y) => {
+            row.forEach((color, x) => {
+                if (color) {
+                    const name = this.getColorName(color);
+                    if (name) {
+                        this.drawLabelOnExportCanvas(tCtx, x, y, color, name, scale);
+                    }
+                }
+            });
+        });
+
+        const link = document.createElement('a');
+        link.download = `pixel_art_${exportSize}x${exportSize}_${Date.now()}.png`;
+        link.href = tempCanvas.toDataURL('image/png');
+        link.click();
+    }
+
+    drawLabelOnExportCanvas(ctx, x, y, color, name, scale) {
+        // 在导出canvas上绘制文字标签
+        const left = x * scale;
+        const top = y * scale;
+        
+        // 计算合适的字体大小（基于scale）
+        const padding = Math.max(1, Math.floor(scale * 0.05));
+        const maxWidth = scale - padding * 2;
+        let fontSize = Math.min(Math.floor(scale * 0.65), scale - padding * 2);
+        if (fontSize < 9) fontSize = 9;
+        
+        // 使用清晰的等宽字体
+        ctx.font = `${fontSize}px 'Courier New', 'Consolas', 'Monaco', monospace`;
+        const metrics = ctx.measureText(name);
+        
+        // 如果文字太宽，缩小字体
+        if (metrics.width > maxWidth) {
+            const scaled = Math.floor(fontSize * (maxWidth / metrics.width));
+            fontSize = Math.max(9, scaled);
+            ctx.font = `${fontSize}px 'Courier New', 'Consolas', 'Monaco', monospace`;
+        }
+
+        // 设置文字渲染
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = this.getContrastColor(color);
+        
+        // 使用整数坐标以确保文字清晰（避免亚像素渲染）
+        const centerX = Math.round(left + scale / 2);
+        const centerY = Math.round(top + scale / 2);
+        
+        // 绘制文字
+        ctx.fillText(
+            name,
+            centerX,
+            centerY
+        );
+    }
+
+    // --- 缩放功能 ---
+    setupZoomControls() {
+        const zoomSlider = document.getElementById('zoomSlider');
+        const zoomValue = document.getElementById('zoomValue');
+        
+        if (zoomSlider) {
+            zoomSlider.value = this.zoomLevel;
+            zoomValue.textContent = `${this.zoomLevel}%`;
+        }
+    }
+
+    setupWheelZoom() {
+        this.container.addEventListener('wheel', (e) => {
+            if (e.ctrlKey || e.metaKey) {
+                e.preventDefault();
+                const delta = e.deltaY > 0 ? -25 : 25;
+                this.setZoom(this.zoomLevel + delta);
+            }
+        }, { passive: false });
+    }
+
+    setZoom(level) {
+        this.zoomLevel = Math.max(this.minZoom, Math.min(this.maxZoom, level));
+        
+        // 更新UI
+        const zoomSlider = document.getElementById('zoomSlider');
+        const zoomValue = document.getElementById('zoomValue');
+        if (zoomSlider) zoomSlider.value = this.zoomLevel;
+        if (zoomValue) zoomValue.textContent = `${this.zoomLevel}%`;
+        
+        // 应用缩放
+        const scale = this.zoomLevel / 100;
+        this.container.style.transform = `scale(${scale})`;
+        this.container.style.transformOrigin = 'center center';
+        
+        // 缩放后，确保canvas渲染质量，保持像素清晰度
+        this.container.style.imageRendering = 'pixelated';
+        this.container.style.imageRendering = '-moz-crisp-edges';
+        this.container.style.imageRendering = 'crisp-edges';
+    }
+
+    zoomIn() {
+        const newLevel = Math.min(this.maxZoom, this.zoomLevel + 25);
+        this.setZoom(newLevel);
+    }
+
+    zoomOut() {
+        const newLevel = Math.max(this.minZoom, this.zoomLevel - 25);
+        this.setZoom(newLevel);
+    }
+
+    resetZoom() {
+        this.setZoom(100);
+    }
+
+    // --- 画布尺寸控制 ---
+    setupCanvasSizeControls() {
+        const sizeSelect = document.getElementById('canvasSizeSelect');
+        const sizeValue = document.getElementById('canvasSizeValue');
+        
+        if (sizeSelect) {
+            sizeSelect.value = this.size;
+        }
+        if (sizeValue) {
+            sizeValue.textContent = `${this.size}×${this.size}`;
+        }
+    }
+
+    setCanvasSize(newSize) {
+        if (newSize === this.size) return;
+        
+        // 保存当前数据
+        const oldData = JSON.parse(JSON.stringify(this.data));
+        const oldSize = this.size;
+        
+        // 更新尺寸
+        this.size = newSize;
+        
+        // 根据新的画布尺寸动态调整pixelSize，确保画布保持合理大小
+        // 同时确保pixelSize足够大以清晰显示文字标签（最小12px）
+        if (newSize <= 32) {
+            this.pixelSize = 20;
+        } else if (newSize <= 48) {
+            this.pixelSize = 16;
+        } else if (newSize <= 64) {
+            this.pixelSize = 14;
+        } else if (newSize <= 96) {
+            this.pixelSize = 12;
+        } else {
+            // 128×128及以上，使用最小12px以确保文字清晰
+            this.pixelSize = 12;
+        }
+        
+        this.width = this.size * this.pixelSize;
+        this.height = this.size * this.pixelSize;
+        
+        // 重新初始化画布
+        this.canvas.width = this.width;
+        this.canvas.height = this.height;
+        this.gridCanvas.width = this.width;
+        this.gridCanvas.height = this.height;
+        this.labelCanvas.width = this.width;
+        this.labelCanvas.height = this.height;
+        this.container.style.width = this.width + 'px';
+        this.container.style.height = this.height + 'px';
+        
+        // 重新设置canvas渲染质量，确保放大后清晰
+        this.canvas.style.imageRendering = 'pixelated';
+        this.canvas.style.imageRendering = '-moz-crisp-edges';
+        this.canvas.style.imageRendering = 'crisp-edges';
+        this.gridCanvas.style.imageRendering = 'pixelated';
+        this.gridCanvas.style.imageRendering = '-moz-crisp-edges';
+        this.gridCanvas.style.imageRendering = 'crisp-edges';
+        this.labelCanvas.style.imageRendering = 'pixelated';
+        this.labelCanvas.style.imageRendering = '-moz-crisp-edges';
+        this.labelCanvas.style.imageRendering = 'crisp-edges';
+        
+        // 重新设置文字渲染上下文
+        this.labelCtx.imageSmoothingEnabled = false;
+        this.labelCtx.textBaseline = 'middle';
+        this.labelCtx.textAlign = 'center';
+        
+        // 重新初始化数据
+        this.data = Array(this.size).fill().map(() => Array(this.size).fill(null));
+        
+        // 如果尺寸增大，尝试保留原有数据
+        if (newSize > oldSize) {
+            const scale = oldSize / newSize;
+            for (let y = 0; y < Math.min(oldSize, newSize); y++) {
+                for (let x = 0; x < Math.min(oldSize, newSize); x++) {
+                    this.data[y][x] = oldData[y][x];
+                }
+            }
+        } else if (newSize < oldSize) {
+            // 如果尺寸减小，裁剪数据
+            for (let y = 0; y < newSize; y++) {
+                for (let x = 0; x < newSize; x++) {
+                    this.data[y][x] = oldData[y][x];
+                }
+            }
+        }
+        
+        // 重绘画布
+        this.ctx.clearRect(0, 0, this.width, this.height);
+        for (let y = 0; y < this.size; y++) {
+            for (let x = 0; x < this.size; x++) {
+                if (this.data[y][x]) {
+                    this.ctx.fillStyle = this.data[y][x];
+                    this.ctx.fillRect(x * this.pixelSize, y * this.pixelSize, this.pixelSize, this.pixelSize);
+                }
+            }
+        }
+        
+        // 更新UI
+        this.setupCanvasSizeControls();
+        this.drawGrid();
+        this.redrawLabels();
+        this.saveState();
+    }
+
+    increaseCanvasSize() {
+        const sizes = [16, 32, 48, 64, 96, 128];
+        let currentIndex = sizes.indexOf(this.size);
+        // 如果当前尺寸不在列表中，找到最接近的较大尺寸
+        if (currentIndex === -1) {
+            for (let i = 0; i < sizes.length; i++) {
+                if (sizes[i] > this.size) {
+                    currentIndex = i - 1;
+                    break;
+                }
+            }
+            if (currentIndex === -1) currentIndex = sizes.length - 1;
+        }
+        if (currentIndex < sizes.length - 1) {
+            this.setCanvasSize(sizes[currentIndex + 1]);
+        }
+    }
+
+    decreaseCanvasSize() {
+        const sizes = [16, 32, 48, 64, 96, 128];
+        let currentIndex = sizes.indexOf(this.size);
+        // 如果当前尺寸不在列表中，找到最接近的较小尺寸
+        if (currentIndex === -1) {
+            for (let i = sizes.length - 1; i >= 0; i--) {
+                if (sizes[i] < this.size) {
+                    currentIndex = i + 1;
+                    break;
+                }
+            }
+            if (currentIndex === -1) currentIndex = 0;
+        }
+        if (currentIndex > 0) {
+            this.setCanvasSize(sizes[currentIndex - 1]);
+        }
+    }
+
+    // --- 主题切换 ---
+    initTheme() {
+        // 从localStorage读取主题设置
+        const savedTheme = localStorage.getItem('pixelStudioTheme');
+        if (savedTheme === 'light') {
+            this.isLightTheme = true;
+            document.body.classList.add('light-theme');
+            this.updateThemeIcon();
+        }
+    }
+
+    toggleTheme() {
+        this.isLightTheme = !this.isLightTheme;
+        if (this.isLightTheme) {
+            document.body.classList.add('light-theme');
+            localStorage.setItem('pixelStudioTheme', 'light');
+        } else {
+            document.body.classList.remove('light-theme');
+            localStorage.setItem('pixelStudioTheme', 'dark');
+        }
+        this.updateThemeIcon();
+    }
+
+    updateThemeIcon() {
+        const themeBtn = document.getElementById('themeBtn');
+        if (themeBtn) {
+            themeBtn.innerHTML = this.isLightTheme ? renderIcon('themeLight') : renderIcon('themeDark');
+        }
+    }
+}
+
+// 启动应用
+const app = new PixelEditor(32); // 32x32 网格，pixelSize会根据尺寸自动调整
+
+// 键盘快捷键
+document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
+        e.preventDefault();
+        app.undo();
+    }
+    if (e.key === 'p') app.setTool('pen');
+    if (e.key === 'e') app.setTool('eraser');
+    if (e.key === 'b') app.setTool('bucket');
+    // ESC 关闭弹窗
+    if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-overlay.active').forEach(modal => {
+            closeModal(modal.id);
+        });
+    }
+});
+
+// 图片上传处理（兼容旧代码）
+document.getElementById('imageUploadHidden')?.addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    app.loadImageToPixels(file, true);
+    e.target.value = '';
+});
+
+</script>
+</body>
+</html>
